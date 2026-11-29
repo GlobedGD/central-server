@@ -63,7 +63,7 @@ pub async fn linkinfo(
         Some((dbuser, linked)) => {
             ctx.reply(format!(
                 "✅ `@{}` (`{}`) is linked to GD account `{}` (`{}`)",
-                linked.username,
+                linked.username(),
                 linked.id,
                 dbuser.username(),
                 dbuser.account_id

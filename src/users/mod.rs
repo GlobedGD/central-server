@@ -141,15 +141,13 @@ impl ComputedRole {
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct DiscordUserData {
     pub id: u64,
-    pub username: String,
-    pub avatar_url: String,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub avatar_url: Option<String>,
 }
 
 impl DiscordUserData {
-    pub fn new(id: u64, username: String, avatar_url: String) -> Self {
-        Self { id, username, avatar_url }
-    }
-
     #[cfg(feature = "discord")]
     pub fn from_discord_member(member: &Member) -> Self {
         Self::from_discord(&member.user)
@@ -159,9 +157,17 @@ impl DiscordUserData {
     pub fn from_discord(user: &User) -> Self {
         Self {
             id: user.id.get(),
-            username: user.name.clone(),
-            avatar_url: user.avatar_url().unwrap_or_default(),
+            username: Some(user.name.clone()),
+            avatar_url: user.avatar_url(),
         }
+    }
+
+    pub fn username(&self) -> &str {
+        self.username.as_deref().unwrap_or("Unknown")
+    }
+
+    pub fn avatar_url(&self) -> &str {
+        self.avatar_url.as_deref().unwrap_or("https://cdn.discordapp.com/embed/avatars/0.png")
     }
 }
 

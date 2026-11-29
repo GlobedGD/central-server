@@ -208,8 +208,8 @@ impl ConnectionHandler {
         let buf = data::encode_message!(self, 512, msg => {
             let mut state = msg.init_discord_link_state();
             state.set_id(account.id);
-            state.set_username(account.username);
-            state.set_avatar_url(account.avatar_url);
+            state.set_username(account.username());
+            state.set_avatar_url(account.avatar_url());
         })?;
 
         client.send_data_bufkind(buf);
@@ -269,8 +269,8 @@ impl ConnectionHandler {
         let buf = data::encode_message_dyn!(self, msg => {
             let mut m = msg.init_discord_refreshed();
             m.set_id(data.id);
-            m.set_username(data.username);
-            m.set_avatar_url(data.avatar_url);
+            m.set_username(data.username());
+            m.set_avatar_url(data.avatar_url());
         });
         client.send_data_bufkind(buf?);
 
