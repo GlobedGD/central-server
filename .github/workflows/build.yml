@@ -16,6 +16,11 @@ on:
       - 'rustfmt.toml'
       - '.gitignore'
 
+# Cancel builds that are already running
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linux:
     name: Linux (${{ matrix.arch }})
@@ -56,8 +61,10 @@ jobs:
         id: build
         uses: docker/build-push-action@v6
         with:
-          cache-from: type=gha,scope=central-server-linux-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,compression=zstd,compression-level=8,scope=central-server-linux-${{ matrix.arch }}
+          cache-from: |
+            type=registry,ref=${{ env.GHCR_IMAGE }}:buildcache-${{ matrix.arch }}
+          cache-to: |
+            type=registry,ref=${{ env.GHCR_IMAGE }}:buildcache-${{ matrix.arch }},mode=max,ignore-error=true
           outputs: |
             type=image,push-by-digest=true,name-canonical=true,push=true
             type=local,dest=out
@@ -114,7 +121,7 @@ jobs:
 
       - name: Build
         run: |
-          cargo build --release --features all,mimalloc --target x86_64-pc-windows-msvc
+          cargo build --release --locked --features all,mimalloc --target x86_64-pc-windows-msvc
         env:
           SERVER_SHARED_PREBUILT_DATA: 1
 
