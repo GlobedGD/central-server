@@ -87,7 +87,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let _guard = setup_logger(&config.core());
 
-    // this is needed for tokio tungstenite :/
+    // install the default rustls crypto provider
     rustls::crypto::ring::default_provider()
         .install_default()
         .expect("Failed to install default crypto provider");

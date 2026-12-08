@@ -1,6 +1,7 @@
+use serde::Deserialize;
 use server_shared::UsernameString;
 
-#[derive(Default, Debug, Clone)]
+#[derive(Default, Debug, Clone, Deserialize)]
 pub struct ClientAccountData {
     pub account_id: i32,
     pub user_id: i32,

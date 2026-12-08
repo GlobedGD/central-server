@@ -23,7 +23,6 @@ sea-orm-migration = { version = "2.0.0-rc.38" }
 base64 = "0.22.1"
 blake3 = "1.8.3"
 dashmap = { version = "6.1.0", features = ["inline", "raw-api"] }
-futures-util = "0.3.32"
 heapless = { version = "0.9.2", features = ["serde"] }
 hex = "0.4.3"
 parking_lot = { version = "0.12.5", features = ["send_guard"] }
@@ -39,9 +38,6 @@ slab = "0.4.12"
 state = "0.6.0"
 thiserror = "2.0.18"
 tokio = { version = "1.49.0", features = ["full"] }
-tokio-tungstenite = { version = "0.28.0", features = [
-    "rustls-tls-native-roots",
-] }
 toml = "1.0.3"
 tracing = "0.1.44"
 arc-swap = "1.9.1"

@@ -11,6 +11,7 @@ mod config;
 use crate::core::data::LoginFailedReason;
 pub use account_data::{ClientAccountData, LoginKind};
 pub use argon_client::ArgonClient;
+use argon_client::ArgonError;
 use config::Config;
 use server_shared::{MultiColor, token_issuer::*};
 use tracing::{debug, warn};
@@ -100,56 +101,48 @@ impl AuthModule {
                 })
             }
 
-            LoginKind::Argon(account_id, token) => {
-                if let Some(argon) = self.argon_client() {
-                    let handle = match argon.validate(account_id, token) {
-                        Ok(handle) => handle,
-                        Err(e) => {
-                            warn!("failed to request token validation: {e}");
-                            return AuthVerdict::Failed(LoginFailedReason::ArgonUnreachable);
-                        }
-                    };
-
-                    let response =
-                        match tokio::time::timeout(Duration::from_secs(10), handle.wait()).await {
-                            Ok(Ok(resp)) => resp,
-                            Ok(Err(_)) => {
-                                warn!("[{}] token validation attempt was dropped", account_id);
-                                return AuthVerdict::Failed(LoginFailedReason::ArgonInternalError);
-                            }
-                            Err(_) => {
-                                warn!("[{}] token validation attempt timed out", account_id);
-                                return AuthVerdict::Failed(LoginFailedReason::ArgonUnreachable);
-                            }
-                        };
-
-                    match response.into_inner() {
-                        Ok(data) => AuthVerdict::Success(data),
-
-                        Err(e) => {
-                            debug!("[{}] failed to validate argon token: {}", account_id, e);
-                            AuthVerdict::Failed(LoginFailedReason::InvalidArgonToken)
-                        }
-                    }
-                } else {
-                    AuthVerdict::Failed(LoginFailedReason::ArgonNotSupported)
-                }
-            }
+            LoginKind::Argon(account_id, token) => self.handle_argon_login(account_id, token).await,
         }
+    }
+
+    async fn handle_argon_login(&self, account_id: i32, token: &str) -> AuthVerdict {
+        let Some(argon) = self.argon_client() else {
+            return AuthVerdict::Failed(LoginFailedReason::ArgonNotSupported);
+        };
+
+        let response = match argon.check_token(token).await {
+            Ok(r) => r,
+
+            Err(e) => {
+                warn!("failed to validate token for {account_id}: {e}");
+                return AuthVerdict::Failed(match e {
+                    ArgonError::Request(_) => LoginFailedReason::ArgonUnreachable,
+                    ArgonError::Unknown(_, _) | ArgonError::Argon(_) => {
+                        LoginFailedReason::ArgonInternalError
+                    }
+                });
+            }
+        };
+
+        let account_data = response.account_data;
+        if !response.valid || account_data.as_ref().is_none_or(|ad| ad.account_id != account_id) {
+            return AuthVerdict::Failed(LoginFailedReason::InvalidArgonToken);
+        }
+
+        AuthVerdict::Success(account_data.unwrap())
     }
 }
 
 impl ServerModule for AuthModule {
-    async fn new(config: Arc<Config>, _handler: &ConnectionHandler) -> ModuleInitResult<Self> {
+    async fn new(config: Arc<Config>, handler: &ConnectionHandler) -> ModuleInitResult<Self> {
         let token_issuer =
             TokenIssuer::new(&config.secret_key, Duration::from_secs(config.token_expiry as u64))?;
 
         let argon_client = config.enable_argon.then(|| {
             ArgonClient::new(
+                handler.http_client(),
                 config.argon_url.clone(),
                 config.argon_token.clone(),
-                Duration::from_secs(config.argon_ping_interval),
-                Duration::from_secs(config.argon_disconnect_timeout),
             )
         });
 
