@@ -8,9 +8,9 @@ use super::serenity::{self, ChannelId, Context, CreateMessage, UserId};
 use arc_swap::ArcSwap;
 use dashmap::DashMap;
 use poise::serenity_prelude::{
-    ComponentInteraction, CreateInteractionResponse, CreateInteractionResponseFollowup,
-    CreateInteractionResponseMessage, EditMessage, GetMessages, GuildChannel, GuildId, Member,
-    Message, RoleId, User,
+    ComponentInteraction, CreateAllowedMentions, CreateInteractionResponse,
+    CreateInteractionResponseFollowup, CreateInteractionResponseMessage, EditMessage, GetMessages,
+    GuildChannel, GuildId, Member, Message, RoleId, User,
 };
 use server_shared::{
     UsernameString,
@@ -242,7 +242,10 @@ impl BotState {
             message = message.content(c);
         }
 
-        message = message.embeds(msg.embeds).components(msg.components);
+        message = message
+            .embeds(msg.embeds)
+            .components(msg.components)
+            .allowed_mentions(CreateAllowedMentions::new().all_roles(msg.can_mention_roles));
 
         let channel = ChannelId::new(channel_id);
         self.with_ctx(async |c| channel.send_message(c, message).await).await

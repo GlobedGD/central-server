@@ -154,6 +154,7 @@ pub struct DiscordMessage<'a> {
     pub content: Option<Str<'a>>,
     pub embeds: Vec<CreateEmbed>,
     pub components: Vec<CreateActionRow>,
+    pub can_mention_roles: bool,
 }
 
 impl<'a> DiscordMessage<'a> {
@@ -176,11 +177,15 @@ impl<'a> DiscordMessage<'a> {
         self
     }
 
+    pub fn can_mention_roles(mut self, can_mention: bool) -> Self {
+        self.can_mention_roles = can_mention;
+        self
+    }
+
     pub fn into_owned(self) -> DiscordMessage<'static> {
         DiscordMessage {
             content: self.content.map(|c| c.into_owned().into()),
-            embeds: self.embeds,
-            components: self.components,
+            ..self
         }
     }
 }

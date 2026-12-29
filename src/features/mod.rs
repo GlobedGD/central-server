@@ -363,7 +363,8 @@ impl FeaturesModule {
         discord.send_message(
             config.exhaust_notif_channel,
             DiscordMessage::new()
-                .content(config.exhaust_notif_message.as_deref().unwrap_or_default()),
+                .content(config.exhaust_notif_message.as_deref().unwrap_or_default())
+                .can_mention_roles(true),
         );
 
         Ok(())
