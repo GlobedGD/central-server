@@ -177,11 +177,16 @@ impl BotState {
             if let Some(discord_user) = luser.discord_user {
                 interval.tick().await;
                 self.slow_sync_roles_for_user(discord_user.id, user).await;
-            } else {
+            } else if !user.keep_roles_when_unlinked {
                 // user has roles but not a linked discord account, we should strip away any roles that require linking
                 let server = self.server()?;
                 let users_module = server.handler().module::<UsersModule>();
                 users_module.system_clear_linked_roles(user.account_id).await?;
+            } else {
+                info!(
+                    "Skipping role clearing for {} despite being unlinked, disabled for them",
+                    user.account_id
+                );
             }
         }
 

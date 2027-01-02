@@ -1,4 +1,4 @@
-use poise::serenity_prelude as serenity;
+use poise::serenity_prelude::{self as serenity, Member};
 use tracing::warn;
 
 use super::util::*;
@@ -40,6 +40,31 @@ pub async fn syncall(ctx: Context<'_>) -> Result<(), BotError> {
 
     ctx.reply("✅ Started syncing all users' roles in the background. This may take a while.")
         .await?;
+
+    Ok(())
+}
+
+#[poise::command(slash_command, ephemeral = true, guild_only = true)]
+/// Set a user attribute to not clear their roles if they're not linked
+pub async fn keep_when_unlinked(
+    ctx: Context<'_>,
+    #[autocomplete = "online_and_db_user_autocomplete"]
+    #[description = "Geometry Dash username or ID"]
+    target: String,
+    keep: bool,
+) -> Result<(), BotError> {
+    check_admin(ctx).await?;
+
+    let server = ctx.data().server()?;
+    let users = server.handler().module::<UsersModule>();
+    let Some(target) = users.query_or_create_user(&target).await? else {
+        ctx.reply(":x: Failed to find the user").await?;
+        return Ok(());
+    };
+
+    users.update_keep_when_unlinked(target.account_id, keep).await?;
+
+    ctx.reply(":white_check_mark: Success").await?;
 
     Ok(())
 }

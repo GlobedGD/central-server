@@ -20,6 +20,7 @@ pub struct Model {
     pub active_ban: Option<i64>,
     pub active_room_ban: Option<i64>,
     pub discord_id: Option<i64>,
+    pub keep_roles_when_unlinked: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

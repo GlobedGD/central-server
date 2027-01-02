@@ -1040,6 +1040,14 @@ impl UsersModule {
         Ok(self.db.check_actions_over_period(account_id, period).await?)
     }
 
+    pub async fn update_keep_when_unlinked(
+        &self,
+        account_id: i32,
+        keep: bool,
+    ) -> DatabaseResult<()> {
+        self.db.update_keep_when_unlinked(account_id, keep).await
+    }
+
     pub async fn get_punishment(&self, pun_id: i64) -> DatabaseResult<Option<UserPunishment>> {
         self.db.get_punishment(pun_id).await
     }

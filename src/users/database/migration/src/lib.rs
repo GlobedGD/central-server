@@ -7,6 +7,7 @@ mod m20251102_125351_add_blacklisted_levels;
 mod m20260326_172649_add_player_counts;
 mod m20260509_135918_add_uident_whitelist;
 mod m20260902_182500_add_name_whitelist;
+mod m20270102_125505_add_keep_roles_when_unlinked;
 
 pub struct Migrator;
 
@@ -21,6 +22,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20260326_172649_add_player_counts::Migration),
             Box::new(m20260509_135918_add_uident_whitelist::Migration),
             Box::new(m20260902_182500_add_name_whitelist::Migration),
+            Box::new(m20270102_125505_add_keep_roles_when_unlinked::Migration),
         ]
     }
 }

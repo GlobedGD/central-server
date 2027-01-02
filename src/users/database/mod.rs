@@ -197,6 +197,7 @@ impl UsersDb {
             active_mute: None,
             active_ban: None,
             active_room_ban: None,
+            keep_roles_when_unlinked: model.keep_roles_when_unlinked,
             cube: model.cube.try_into().unwrap_or(0),
             color1: model.color1.try_into().unwrap_or(0),
             color2: model.color2.try_into().unwrap_or(0),
@@ -708,6 +709,20 @@ impl UsersDb {
         })
     }
 
+    pub async fn update_keep_when_unlinked(
+        &self,
+        account_id: i32,
+        keep: bool,
+    ) -> DatabaseResult<()> {
+        User::update_many()
+            .filter(user::Column::AccountId.eq(account_id))
+            .col_expr(user::Column::KeepRolesWhenUnlinked, Expr::value(keep))
+            .exec(&self.conn)
+            .await?;
+
+        Ok(())
+    }
+
     async fn check_actions_of_kind(
         &self,
         account_id: i32,
@@ -905,6 +920,7 @@ pub struct DbUser {
     pub active_mute: Option<UserPunishment>,
     pub active_ban: Option<UserPunishment>,
     pub active_room_ban: Option<UserPunishment>,
+    pub keep_roles_when_unlinked: bool,
 
     pub cube: i16,
     pub color1: u16,

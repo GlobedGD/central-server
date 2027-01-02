@@ -15,6 +15,7 @@ pub fn all() -> Vec<poise::Command<Arc<BotState>, BotError>> {
         link::sync(),
         link::syncall(),
         link::linkinfo(),
+        link::keep_when_unlinked(),
         // punishments
         moderation::ban(),
         moderation::mute(),
