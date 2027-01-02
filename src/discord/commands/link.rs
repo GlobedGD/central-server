@@ -1,4 +1,4 @@
-use poise::serenity_prelude::{self as serenity, Member};
+use poise::serenity_prelude::{self as serenity};
 use tracing::warn;
 
 use super::util::*;

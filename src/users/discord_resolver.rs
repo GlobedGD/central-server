@@ -48,8 +48,11 @@ impl DiscordResolver {
         }
     }
 
-    pub async fn get_all_linked(&self) -> Result<DiscordLookupAllResponse, Error> {
-        Ok(self.client.lookup_all_linked_accounts().await?)
+    pub async fn get_all_linked_filtered(
+        &self,
+        ids: &[i32],
+    ) -> Result<DiscordLookupAllResponse, Error> {
+        Ok(self.client.lookup_all_linked_accounts_filtered(ids).await?)
     }
 
     pub async fn with_timeout<R>(

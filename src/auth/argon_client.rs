@@ -95,8 +95,18 @@ impl ArgonClient {
         .await
     }
 
-    pub async fn lookup_all_linked_accounts(&self) -> Result<DiscordLookupAllResponse, ArgonError> {
-        self.send_request("v2/discord/lookup-all", Method::GET, &()).await
+    pub async fn lookup_all_linked_accounts_filtered(
+        &self,
+        ids: &[i32],
+    ) -> Result<DiscordLookupAllResponse, ArgonError> {
+        self.send_request(
+            "v2/discord/lookup-all-advanced",
+            Method::POST,
+            &json!({
+                "account_ids": ids,
+            }),
+        )
+        .await
     }
 
     async fn send_request<T: DeserializeOwned>(

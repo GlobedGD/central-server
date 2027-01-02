@@ -323,22 +323,30 @@ impl UsersModule {
             return Ok(Vec::new());
         };
 
-        // fetch all users that are linked in the Argon database
-        let all_linked = resolver.get_all_linked().await?;
-        let mut all_linked = all_linked
-            .users
-            .into_iter()
-            .map(|u| (u.account_id, u.discord_user))
-            .collect::<HashMap<_, _>>();
-
-        // then fetch all users with roles in our DB, and leave only those that are linked
+        // fetch all users with roles in our DB
         let all_with_roles = self.db.fetch_all_with_roles().await?;
+        let ids: Vec<_> = all_with_roles.iter().map(|x| x.account_id).collect();
+
+        // fetch all of those from the argon database
+        // argon has a 1000 user cap, so paginate
+        let mut linked = HashMap::new();
+        for chunk in ids.chunks(500) {
+            debug!("looking up chunk of {} linked users via argon", chunk.len());
+            linked.extend(
+                resolver
+                    .get_all_linked_filtered(chunk)
+                    .await?
+                    .users
+                    .into_iter()
+                    .map(|u| (u.account_id, u.discord_user)),
+            );
+        }
 
         Ok(all_with_roles
             .into_iter()
-            .map(|u| {
-                let discord_user = all_linked.remove(&u.account_id);
-                MaybeLinkedDbUser { user: u, discord_user }
+            .map(|u| MaybeLinkedDbUser {
+                discord_user: linked.remove(&u.account_id),
+                user: u,
             })
             .collect())
     }
